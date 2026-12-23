@@ -33,7 +33,7 @@ nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500}
 nav a:hover{background:var(--line)}
 .editbtn{background:var(--acc);color:var(--on-acc);border:0;border-radius:999px;padding:10px 18px;font-weight:700;min-height:44px}
-@media(max-width:600px){header .wrap{gap:4px 8px;padding-block:8px}.logo{width:100%}nav a{padding:10px 8px}.editbtn{margin-left:auto;padding:8px 14px;font-size:14px}.editbtn .lg{display:none}}
+@media(max-width:600px){header .wrap{gap:4px;flex-wrap:nowrap;min-height:52px}.logo{font-size:16px}nav{flex-wrap:nowrap}nav a{padding:10px 6px;font-size:14px}.editbtn{margin-left:auto;padding:8px 14px;font-size:14px}.editbtn .lg{display:none}}
 </style>
 <header>
   <div class="wrap">
@@ -131,13 +131,14 @@ nav a:hover{background:var(--line)}
 
 <style>
 #about{background:var(--card);border-block:1px solid var(--line);padding-block:72px}
-#about .wrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center}
-.badge{width:100%;aspect-ratio:1;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+#about .wrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px clamp(24px,5vw,56px);align-items:center}
+.badge{grid-row:span 2;width:100%;aspect-ratio:1;border-radius:50%;background:var(--ink);display:grid;place-items:center}
 .mark{width:100.8%;height:auto;display:block;color:var(--bg);transform:translateX(calc(-3% + 3px))}
-@media(max-width:600px){#about .wrap{grid-template-columns:104px minmax(0,1fr);gap:8px 20px}#about .wrap>div:not(.badge){display:contents}.badge{grid-row:1/3}#about h2{grid-column:2;align-self:end;margin:0;font-size:32px}#about p{grid-column:2;align-self:start;margin:4px 0 0;font-size:15px}.skills{grid-column:1/-1;margin-top:16px}}
+@media(max-width:600px){#about{padding-block:48px}.badge{grid-row:auto}#about .wrap{grid-template-columns:96px minmax(0,1fr);gap:16px 18px}#about h2{font-size:30px;margin:0 0 6px}#about p{font-size:12px;margin:0;line-height:1.5}#about .skills{grid-column:1/-1;margin-top:4px;gap:4px;align-self:auto}#about .skills span{font-size:12px;padding:3px 7px}}
 #about h2{font-size:clamp(32px,5vw,52px);font-weight:900;margin-bottom:20px}
 #about p{max-width:36em}
-.skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.skills{display:flex;flex-wrap:wrap;gap:8px;grid-column:2;align-self:start}
+#about .wrap>div:not(.badge):not(.skills){align-self:end}
 .skills span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
 .cv{list-style:none;padding:0;margin:0}
 .cv li{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -149,8 +150,8 @@ nav a:hover{background:var(--line)}
     <div>
       <h2>About</h2>
       <p>デジタルハリウッド大学 3年<br>2028年卒業予定</p>
-      <div class="skills"><span>Maya</span><span>ZBrush</span><span>Substance 3D Painter</span><span>After Effects</span><span>Premiere Pro</span><span>Nuke</span><span>Illustrator</span><span>Photoshop</span></div>
     </div>
+    <div class="skills"><span>Maya</span><span>ZBrush</span><span>Substance 3D Painter</span><span>After Effects</span><span>Premiere Pro</span><span>Nuke</span><span>Illustrator</span><span>Photoshop</span></div>
   </div>
 </section>
 
