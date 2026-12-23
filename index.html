@@ -255,11 +255,11 @@ const PALETTES=[
 const SHAPES=['50%','12%','50% 50% 12% 12%','0'];
 // ここが作品データの本体。Claudeに渡したJSONはこの配列に組み込まれます。
 const DEFAULT=[
-  {id:'w1',title:'Work 01',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/RPj5n0Avgfc',color:0,img:''},
-  {id:'w2',title:'Work 02',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/J4b82UY5jUs',color:1,img:''},
-  {id:'w3',title:'Work 03',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/QvAcKAPNqM8',color:2,img:''},
-  {id:'w4',title:'Work 04',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/sTuuUODcaQ8',color:3,img:''},
-  {id:'w5',title:'Work 05',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/mTvnFGXGrAo',color:4,img:''}
+  {id:'w1',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/RPj5n0Avgfc',color:0,img:''},
+  {id:'w2',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/J4b82UY5jUs',color:1,img:''},
+  {id:'w3',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/QvAcKAPNqM8',color:2,img:''},
+  {id:'w4',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/sTuuUODcaQ8',color:3,img:''},
+  {id:'w5',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/mTvnFGXGrAo',color:4,img:''}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -269,6 +269,9 @@ function load(){try{const s=localStorage.getItem(KEY);if(s){const a=JSON.parse(s
 function save(){try{localStorage.setItem(KEY,JSON.stringify(works))}catch(e){toast('保存できませんでした（画像が大きすぎる可能性があります）')}}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
 
+const ytTitles={};
+const T=(w,i)=>w.title||ytTitles[ytId(w.url)]||`Work ${String(i+1).padStart(2,'0')}`;
+function loadTitles(){works.forEach(w=>{const y=ytId(w.url);if(!y||w.title||y in ytTitles)return;ytTitles[y]='';fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+y)).then(r=>r.json()).then(d=>{if(d&&d.title){ytTitles[y]=String(d.title);render()}}).catch(()=>{})})}
 function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/);return m?m[1]:''}
 function poster(w,i){
   if(w.img)return `<img src="${esc(w.img)}" alt="" loading="lazy">`;
@@ -285,15 +288,15 @@ function render(){
   $('cats').innerHTML=cats.slice(1).map(c=>`<option value="${esc(c)}">`).join('');
   const shown=works.map((w,i)=>[w,i]).filter(([w])=>filter==='すべて'||w.cat===filter);
   $('count').textContent=`${shown.length} works`;
-  $('grid').innerHTML=shown.length?shown.map(([w,i])=>`<button class="card" type="button" data-i="${i}"><div class="poster">${poster(w,i)}${w.year?`<span class="yr">${esc(w.year)}</span>`:''}</div><div class="meta"><h3>${esc(w.title)}</h3><p>${esc([w.cat,w.role].filter(Boolean).join(' — '))}</p></div></button>`).join(''):'<div class="empty">まだ作品がありません。「作品を追加・編集」から追加してください。</div>';
-  $('list').innerHTML=works.map((w,i)=>`<div class="li"><div class="th">${poster(w,i)}</div><span>${esc(w.title)}</span><button type="button" data-a="up" data-i="${i}" aria-label="上へ">▲</button><button type="button" data-a="down" data-i="${i}" aria-label="下へ">▼</button><button type="button" data-a="edit" data-i="${i}">編集</button><button type="button" data-a="del" data-i="${i}" aria-label="削除">削除</button></div>`).join('');
+  $('grid').innerHTML=shown.length?shown.map(([w,i])=>`<button class="card" type="button" data-i="${i}"><div class="poster">${poster(w,i)}${w.year?`<span class="yr">${esc(w.year)}</span>`:''}</div><div class="meta"><h3>${esc(T(w,i))}</h3><p>${esc([w.cat,w.role].filter(Boolean).join(' — '))}</p></div></button>`).join(''):'<div class="empty">まだ作品がありません。「作品を追加・編集」から追加してください。</div>';
+  $('list').innerHTML=works.map((w,i)=>`<div class="li"><div class="th">${poster(w,i)}</div><span>${esc(T(w,i))}</span><button type="button" data-a="up" data-i="${i}" aria-label="上へ">▲</button><button type="button" data-a="down" data-i="${i}" aria-label="下へ">▼</button><button type="button" data-a="edit" data-i="${i}">編集</button><button type="button" data-a="del" data-i="${i}" aria-label="削除">削除</button></div>`).join('');
 }
 
 function openDetail(i){
   const w=works[i];
   const safeUrl=/^https?:\/\//i.test(w.url||'')?w.url:'';
-  $('dbody').innerHTML=`<div class="dtop"><div><p style="margin:0 0 6px;color:var(--mut)">${esc(w.cat)}</p><h3>${esc(w.title)}</h3></div><button class="x" type="button" data-close aria-label="閉じる">×</button></div>
-  ${ytId(w.url)?`<div class="poster" style="border-radius:12px"><iframe src="https://www.youtube-nocookie.com/embed/${ytId(w.url)}?autoplay=1&rel=0" title="${esc(w.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`:`<div class="poster" style="border-radius:12px">${poster(w,i)}</div>`}
+  $('dbody').innerHTML=`<div class="dtop"><div><p style="margin:0 0 6px;color:var(--mut)">${esc(w.cat)}</p><h3>${esc(T(w,i))}</h3></div><button class="x" type="button" data-close aria-label="閉じる">×</button></div>
+  ${ytId(w.url)?`<div class="poster" style="border-radius:12px"><iframe src="https://www.youtube-nocookie.com/embed/${ytId(w.url)}?autoplay=1&rel=0" title="${esc(T(w,i))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`:`<div class="poster" style="border-radius:12px">${poster(w,i)}</div>`}
   <div class="dmeta">${[['Year',w.year],['Role',w.role],['Client',w.client],['Tools',w.tools]].filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small>${esc(v)}</div>`).join('')}</div>
   ${w.desc?`<p style="max-width:40em">${esc(w.desc)}</p>`:''}
   ${safeUrl?`<a class="watch" href="${esc(safeUrl)}" target="_blank" rel="noopener">YouTubeで見る</a>`:''}`;
@@ -343,6 +346,7 @@ let f=0;const tc=$('tc');
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{f++;const s=Math.floor(f/24),p=n=>String(n).padStart(2,'0');tc.textContent=`${p(Math.floor(s/3600))}:${p(Math.floor(s/60)%60)}:${p(s%60)}:${p(f%24)}`},1000/24);
 
 render();
+loadTitles();
 }
 </script>
 </body>
