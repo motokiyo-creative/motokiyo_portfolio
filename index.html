@@ -81,7 +81,7 @@ nav a:hover{background:var(--line)}
       <h1>Motoaki Kiyoto</h1>
       <div class="role" style="margin:16px 0 28px">Animator / Generalist</div>
       <div class="cta">
-        <a class="p" id="reelLink" href="https://youtu.be/RPj5n0Avgfc" target="_blank" rel="noopener">▶ Showreel 2026</a>
+        <a class="p" id="reelLink" href="https://youtu.be/RPj5n0Avgfc">▶ Showreel 2026</a>
         <a class="s" href="#work">作品を見る</a>
       </div>
     </div>
@@ -316,6 +316,9 @@ $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openDetail(+c.dataset.i)});
 $('detail').addEventListener('click',e=>{if(e.target===$('detail')||e.target.closest('[data-close]'))$('detail').close()});
 $('detail').addEventListener('close',()=>{$('dbody').innerHTML=''});
+$('reelLink').addEventListener('click',e=>{const y=ytId(e.currentTarget.href);if(!y)return;e.preventDefault();
+  $('dbody').innerHTML=`<div class="dtop"><h3>Showreel 2026</h3><button class="x" type="button" data-close aria-label="閉じる">×</button></div><div class="poster" style="border-radius:12px"><iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0" title="Showreel 2026" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`;
+  $('detail').showModal()});
 $('openEdit')?.addEventListener('click',()=>{editing=null;fillForm(null);$('editor').showModal()});
 $('closeEd').addEventListener('click',()=>$('editor').close());
 $('cancelEdit').addEventListener('click',()=>{editing=null;fillForm(null)});
