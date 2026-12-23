@@ -106,6 +106,8 @@ nav a:hover{background:var(--line)}
 .card:hover .poster img,.card:hover .gen{transform:scale(1.04)}
 .card .poster::after{content:'';position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l8 5-8 5z' fill='%230f1012'/%3E%3C/svg%3E") center/28px no-repeat;opacity:.9;transition:transform .2s}
 .card:hover .poster::after{transform:scale(1.1)}
+.card.still .poster::after{display:none}
+.card.still .poster img{object-position:center 35%}
 .pv{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);border:0;pointer-events:none;z-index:1;animation:fade .4s ease .6s both}
 .card:has(.pv) .poster::after,.card:has(.pv) .yr{opacity:0}
 @keyframes fade{from{opacity:0}}
@@ -246,7 +248,7 @@ textarea{min-height:90px;resize:vertical}
 
 <script>
 {
-const KEY='portfolio-works-v2';
+const KEY='portfolio-works-v3';
 const PALETTES=[
   ['オレンジ',['#ff7f11','#2a1405','#ffd3ad']],
   ['コーラル',['#ff6a4d','#3a0d08','#ffd2c7']],
@@ -262,7 +264,9 @@ const DEFAULT=[
   {id:'w2',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/J4b82UY5jUs',color:1,img:''},
   {id:'w3',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/QvAcKAPNqM8',color:2,img:''},
   {id:'w4',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/sTuuUODcaQ8',color:3,img:''},
-  {id:'w5',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/mTvnFGXGrAo',color:4,img:''}
+  {id:'w5',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/mTvnFGXGrAo',color:4,img:''},
+  {id:'d1',title:'Pencil Drawing 01',cat:'Drawing',year:'',role:'',client:'',tools:'',desc:'',url:'',color:5,img:'works/drawing-01.jpg'},
+  {id:'d2',title:'Pencil Drawing 02',cat:'Drawing',year:'2025',role:'',client:'',tools:'',desc:'',url:'',color:5,img:'works/drawing-02.jpg'}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -291,7 +295,7 @@ function render(){
   $('cats').innerHTML=cats.slice(1).map(c=>`<option value="${esc(c)}">`).join('');
   const shown=works.map((w,i)=>[w,i]).filter(([w])=>filter==='すべて'||w.cat===filter);
   $('count').textContent=`${shown.length} works`;
-  $('grid').innerHTML=shown.length?shown.map(([w,i])=>`<button class="card" type="button" data-i="${i}"><div class="poster">${poster(w,i)}${w.year?`<span class="yr">${esc(w.year)}</span>`:''}</div><div class="meta"><h3>${esc(T(w,i))}</h3><p>${esc([w.cat,w.role].filter(Boolean).join(' — '))}</p></div></button>`).join(''):'<div class="empty">まだ作品がありません。「作品を追加・編集」から追加してください。</div>';
+  $('grid').innerHTML=shown.length?shown.map(([w,i])=>`<button class="card${ytId(w.url)?'':' still'}" type="button" data-i="${i}"><div class="poster">${poster(w,i)}${w.year?`<span class="yr">${esc(w.year)}</span>`:''}</div><div class="meta"><h3>${esc(T(w,i))}</h3><p>${esc([w.cat,w.role].filter(Boolean).join(' — '))}</p></div></button>`).join(''):'<div class="empty">まだ作品がありません。「作品を追加・編集」から追加してください。</div>';
   $('list').innerHTML=works.map((w,i)=>`<div class="li"><div class="th">${poster(w,i)}</div><span>${esc(T(w,i))}</span><button type="button" data-a="up" data-i="${i}" aria-label="上へ">▲</button><button type="button" data-a="down" data-i="${i}" aria-label="下へ">▼</button><button type="button" data-a="edit" data-i="${i}">編集</button><button type="button" data-a="del" data-i="${i}" aria-label="削除">削除</button></div>`).join('');
 }
 
@@ -299,7 +303,7 @@ function openDetail(i){
   const w=works[i];
   const safeUrl=/^https?:\/\//i.test(w.url||'')?w.url:'';
   $('dbody').innerHTML=`<div class="dtop"><div><p style="margin:0 0 6px;color:var(--mut)">${esc(w.cat)}</p><h3>${esc(T(w,i))}</h3></div><button class="x" type="button" data-close aria-label="閉じる">×</button></div>
-  ${ytId(w.url)?`<div class="poster" style="border-radius:12px"><iframe src="https://www.youtube-nocookie.com/embed/${ytId(w.url)}?autoplay=1&rel=0" title="${esc(T(w,i))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`:`<div class="poster" style="border-radius:12px">${poster(w,i)}</div>`}
+  ${ytId(w.url)?`<div class="poster" style="border-radius:12px"><iframe src="https://www.youtube-nocookie.com/embed/${ytId(w.url)}?autoplay=1&rel=0" title="${esc(T(w,i))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`:(w.img?`<img src="${esc(w.img)}" alt="${esc(T(w,i))}" style="display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:12px">`:`<div class="poster" style="border-radius:12px">${poster(w,i)}</div>`)}
   <div class="dmeta">${[['Year',w.year],['Role',w.role],['Client',w.client],['Tools',w.tools]].filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small>${esc(v)}</div>`).join('')}</div>
   ${w.desc?`<p style="max-width:40em">${esc(w.desc)}</p>`:''}
   ${safeUrl?`<a class="watch" href="${esc(safeUrl)}" target="_blank" rel="noopener">YouTubeで見る</a>`:''}`;
