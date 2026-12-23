@@ -53,7 +53,8 @@ nav a:hover{background:var(--line)}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .cta a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;text-decoration:none;font-weight:700}
 .cta .p{background:var(--acc);color:var(--on-acc)}.cta .s{border:1px solid var(--line)}
-.stage{aspect-ratio:16/10;border-radius:18px;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#3a2414 0%,#1a1410 45%,#09090a 100%);border:1px solid var(--line);perspective:900px;box-shadow:0 30px 80px #0008}
+.stage{aspect-ratio:16/9;border-radius:18px;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#3a2414 0%,#1a1410 45%,#09090a 100%);border:1px solid var(--line);perspective:900px;box-shadow:0 30px 80px #0008}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .floor{position:absolute;left:-30%;right:-30%;bottom:-40%;height:80%;background:repeating-linear-gradient(90deg,#ff7f1122 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,#ff7f1122 0 1px,transparent 1px 60px);transform:rotateX(72deg);transform-origin:top}
 .cube{position:absolute;left:50%;top:44%;width:120px;height:120px;margin:-60px;transform-style:preserve-3d;animation:spin 14s linear infinite}
 .cube i{position:absolute;inset:0;border:1.5px solid #ffd0a6;background:#ff7f1130}
@@ -81,12 +82,8 @@ nav a:hover{background:var(--line)}
         <a class="s" href="#work">作品を見る</a>
       </div>
     </div>
-    <div class="stage" aria-label="ショーリールのイメージ（3DCGのキューブとバウンドするボール）">
-      <div class="floor"></div>
-      <div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="shadow"></div><div class="orb"></div>
-      <div class="rec"><b></b>REEL 2026</div>
-      <div class="tc" id="tc">00:00:00:00</div>
+    <div class="stage">
+      <iframe src="https://www.youtube-nocookie.com/embed/f7FGJPkzNqA?autoplay=1&mute=1&loop=1&playlist=f7FGJPkzNqA&controls=1&rel=0&playsinline=1" title="Demo reel" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
     </div>
   </div>
 </section>
@@ -343,7 +340,7 @@ $('resetBtn').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset
 $('copyMail').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('mail').textContent);toast('コピーしました')}catch(e){toast('コピーできませんでした')}});
 
 let f=0;const tc=$('tc');
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{f++;const s=Math.floor(f/24),p=n=>String(n).padStart(2,'0');tc.textContent=`${p(Math.floor(s/3600))}:${p(Math.floor(s/60)%60)}:${p(s%60)}:${p(f%24)}`},1000/24);
+if(tc&&!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{f++;const s=Math.floor(f/24),p=n=>String(n).padStart(2,'0');tc.textContent=`${p(Math.floor(s/3600))}:${p(Math.floor(s/60)%60)}:${p(s%60)}:${p(f%24)}`},1000/24);
 
 render();
 loadTitles();
