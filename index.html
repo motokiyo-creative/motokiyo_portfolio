@@ -104,6 +104,8 @@ nav a:hover{background:var(--line)}
 .poster{aspect-ratio:16/9;border-radius:14px;overflow:hidden;position:relative;background:#222}
 .poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
 .card:hover .poster img,.card:hover .gen{transform:scale(1.04)}
+.card .poster::after{content:'';position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l8 5-8 5z' fill='%230f1012'/%3E%3C/svg%3E") center/28px no-repeat;opacity:.9;transition:transform .2s}
+.card:hover .poster::after{transform:scale(1.1)}
 .gen{position:absolute;inset:0;transition:transform .5s}
 .gen .sh{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%)}
 .yr{position:absolute;right:10px;top:10px;background:#000a;color:#fff;font:600 13px "Archivo",sans-serif;padding:3px 9px;border-radius:999px}
@@ -267,8 +269,10 @@ function load(){try{const s=localStorage.getItem(KEY);if(s){const a=JSON.parse(s
 function save(){try{localStorage.setItem(KEY,JSON.stringify(works))}catch(e){toast('保存できませんでした（画像が大きすぎる可能性があります）')}}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
 
+function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/);return m?m[1]:''}
 function poster(w,i){
   if(w.img)return `<img src="${esc(w.img)}" alt="" loading="lazy">`;
+  const y=ytId(w.url);if(y)return `<img src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="" loading="lazy">`;
   const p=PALETTES[(+w.color||0)%PALETTES.length][1],sh=SHAPES[i%SHAPES.length];
   return `<div class="gen" style="background:radial-gradient(90% 120% at 30% 20%,${p[0]},${p[1]} 75%)"><div class="sh" style="border-radius:${sh};background:linear-gradient(135deg,${p[2]},${p[0]});box-shadow:0 30px 60px #0007"></div></div>`;
 }
@@ -289,10 +293,10 @@ function openDetail(i){
   const w=works[i];
   const safeUrl=/^https?:\/\//i.test(w.url||'')?w.url:'';
   $('dbody').innerHTML=`<div class="dtop"><div><p style="margin:0 0 6px;color:var(--mut)">${esc(w.cat)}</p><h3>${esc(w.title)}</h3></div><button class="x" type="button" data-close aria-label="閉じる">×</button></div>
-  <div class="poster" style="border-radius:12px">${poster(w,i)}</div>
+  ${ytId(w.url)?`<div class="poster" style="border-radius:12px"><iframe src="https://www.youtube-nocookie.com/embed/${ytId(w.url)}?autoplay=1&rel=0" title="${esc(w.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`:`<div class="poster" style="border-radius:12px">${poster(w,i)}</div>`}
   <div class="dmeta">${[['Year',w.year],['Role',w.role],['Client',w.client],['Tools',w.tools]].filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small>${esc(v)}</div>`).join('')}</div>
   ${w.desc?`<p style="max-width:40em">${esc(w.desc)}</p>`:''}
-  ${safeUrl?`<a class="watch" href="${esc(safeUrl)}" target="_blank" rel="noopener">▶ 動画を見る</a>`:''}`;
+  ${safeUrl?`<a class="watch" href="${esc(safeUrl)}" target="_blank" rel="noopener">YouTubeで見る</a>`:''}`;
   $('detail').showModal();
 }
 
@@ -310,6 +314,7 @@ $('f-color').innerHTML=PALETTES.map((p,i)=>`<option value="${i}">${p[0]}</option
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filter=b.dataset.c;render()}});
 $('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openDetail(+c.dataset.i)});
 $('detail').addEventListener('click',e=>{if(e.target===$('detail')||e.target.closest('[data-close]'))$('detail').close()});
+$('detail').addEventListener('close',()=>{$('dbody').innerHTML=''});
 $('openEdit')?.addEventListener('click',()=>{editing=null;fillForm(null);$('editor').showModal()});
 $('closeEd').addEventListener('click',()=>$('editor').close());
 $('cancelEdit').addEventListener('click',()=>{editing=null;fillForm(null)});
