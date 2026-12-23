@@ -248,7 +248,7 @@ textarea{min-height:90px;resize:vertical}
 
 <script>
 {
-const KEY='portfolio-works-v3';
+const KEY='portfolio-works-v4';
 const PALETTES=[
   ['オレンジ',['#ff7f11','#2a1405','#ffd3ad']],
   ['コーラル',['#ff6a4d','#3a0d08','#ffd2c7']],
@@ -265,8 +265,8 @@ const DEFAULT=[
   {id:'w3',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/QvAcKAPNqM8',color:2,img:''},
   {id:'w4',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/sTuuUODcaQ8',color:3,img:''},
   {id:'w5',title:'',cat:'',year:'',role:'',client:'',tools:'',desc:'',url:'https://youtu.be/mTvnFGXGrAo',color:4,img:''},
-  {id:'d1',title:'Pencil Drawing 01',cat:'Drawing',year:'',role:'',client:'',tools:'',desc:'',url:'',color:5,img:'works/drawing-01.jpg'},
-  {id:'d2',title:'Pencil Drawing 02',cat:'Drawing',year:'2025',role:'',client:'',tools:'',desc:'',url:'',color:5,img:'works/drawing-02.jpg'}
+  {id:'d1',title:'Pencil Drawing 01',cat:'デッサン',year:'',role:'',client:'',tools:'',desc:'',url:'',color:5,img:'works/drawing-01.jpg'},
+  {id:'d2',title:'Pencil Drawing 02',cat:'デッサン',year:'2025',role:'',client:'',tools:'',desc:'',url:'',color:5,img:'works/drawing-02.jpg'}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -276,6 +276,8 @@ function load(){try{const s=localStorage.getItem(KEY);if(s){const a=JSON.parse(s
 function save(){try{localStorage.setItem(KEY,JSON.stringify(works))}catch(e){toast('保存できませんでした（画像が大きすぎる可能性があります）')}}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
 
+const CATS=['モデリング','アニメーション','コンポジット','ディレクション','デッサン'];
+const catsOf=w=>String(w.cat||'').split(/[,、/]/).map(x=>x.trim()).filter(Boolean);
 const ytTitles={};
 const T=(w,i)=>w.title||ytTitles[ytId(w.url)]||`Work ${String(i+1).padStart(2,'0')}`;
 function loadTitles(){works.forEach(w=>{const y=ytId(w.url);if(!y||w.title||y in ytTitles)return;ytTitles[y]='';fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+y)).then(r=>r.json()).then(d=>{if(d&&d.title){ytTitles[y]=String(d.title);render()}}).catch(()=>{})})}
@@ -288,14 +290,13 @@ function poster(w,i){
 }
 
 function render(){
-  const cats=['すべて',...new Set(works.map(w=>w.cat).filter(Boolean))];
+  const cats=['すべて',...new Set([...CATS,...works.flatMap(catsOf)])];
   if(!cats.includes(filter))filter='すべて';
-  $('filters').hidden=cats.length<2;
-  $('filters').innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===filter}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+    $('filters').innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===filter}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   $('cats').innerHTML=cats.slice(1).map(c=>`<option value="${esc(c)}">`).join('');
-  const shown=works.map((w,i)=>[w,i]).filter(([w])=>filter==='すべて'||w.cat===filter);
+  const shown=works.map((w,i)=>[w,i]).filter(([w])=>filter==='すべて'||catsOf(w).includes(filter));
   $('count').textContent=`${shown.length} works`;
-  $('grid').innerHTML=shown.length?shown.map(([w,i])=>`<button class="card${ytId(w.url)?'':' still'}" type="button" data-i="${i}"><div class="poster">${poster(w,i)}${w.year?`<span class="yr">${esc(w.year)}</span>`:''}</div><div class="meta"><h3>${esc(T(w,i))}</h3><p>${esc([w.cat,w.role].filter(Boolean).join(' — '))}</p></div></button>`).join(''):'<div class="empty">まだ作品がありません。「作品を追加・編集」から追加してください。</div>';
+  $('grid').innerHTML=shown.length?shown.map(([w,i])=>`<button class="card${ytId(w.url)?'':' still'}" type="button" data-i="${i}"><div class="poster">${poster(w,i)}${w.year?`<span class="yr">${esc(w.year)}</span>`:''}</div><div class="meta"><h3>${esc(T(w,i))}</h3><p>${esc([w.cat,w.role].filter(Boolean).join(' — '))}</p></div></button>`).join(''):'<div class="empty">このカテゴリの作品は準備中です。</div>';
   $('list').innerHTML=works.map((w,i)=>`<div class="li"><div class="th">${poster(w,i)}</div><span>${esc(T(w,i))}</span><button type="button" data-a="up" data-i="${i}" aria-label="上へ">▲</button><button type="button" data-a="down" data-i="${i}" aria-label="下へ">▼</button><button type="button" data-a="edit" data-i="${i}">編集</button><button type="button" data-a="del" data-i="${i}" aria-label="削除">削除</button></div>`).join('');
 }
 
